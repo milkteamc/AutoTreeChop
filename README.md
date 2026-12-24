@@ -1,176 +1,138 @@
+<div align="center">
+
 # AutoTreeChop
 
-![atc-intro](https://github.com/user-attachments/assets/7b556970-7c4c-4271-9016-4a4612895379)  
-**AutoTreeChop** lets your players chop entire trees by breaking just one log.
-It's async-friendly, lightweight, and fully customizable — with built-in support for MySQL(optional), CoreProtect, and popular protection plugins.
+**Break one log, chop the whole tree.**
 
-- 🌐 [Matrix Support Chat](https://matrix.to/#/#maoyue-dev:matrix.org)
-- 🌱 [Modrinth Page](https://modrinth.com/plugin/autotreechop)
-- 💻 [Source Code (GitHub)](https://github.com/milkteamc/AutoTreeChop)
-- ⚙️ [Default Config](https://github.com/milkteamc/AutoTreeChop/blob/master/src/main/resources/config.yml)
+[![Version](https://img.shields.io/modrinth/v/autotreechop?label=version&color=4c8c3f)](https://modrinth.com/plugin/autotreechop)
+[![Downloads](https://img.shields.io/modrinth/dt/autotreechop?logo=modrinth&color=4c8c3f)](https://modrinth.com/plugin/autotreechop)
+[![Servers](https://img.shields.io/bstats/servers/20053?color=8a5a2b)](https://bstats.org/plugin/bukkit/AutoTreeChop/20053)
+[![Folia](https://img.shields.io/badge/Paper%20%7C%20Purpur%20%7C%20Folia-1.18.2%2B-8a5a2b)](https://modrinth.com/plugin/autotreechop/versions)
+[![License](https://img.shields.io/badge/license-GPL--3.0-8a5a2b)](LICENSE)
 
----
+[Modrinth](https://modrinth.com/plugin/autotreechop) | [Default config](https://github.com/milkteamc/AutoTreeChop/blob/master/src/main/resources/config.yml) | [API guide](docs/API.md) | [Matrix chat](https://matrix.to/#/#maoyue-dev:matrix.org)
 
-## Key Features
+![A player chops a whole tree by breaking one log](https://github.com/user-attachments/assets/7b556970-7c4c-4271-9016-4a4612895379)
 
-### 🌲 Smart Tree Chopping
+</div>
 
-- Chop entire trees by breaking just one log
-- Activation modes: command(`/atc`), hold sneak, command + sneak, or sneak + swap-hand key (normally Shift+F)
-- Async support for smooth performance on Modern servers
-- Customizable leaves cleaner
+AutoTreeChop lets players fell a whole tree by breaking a single log. It works asynchronously, clears the leaves, can plant a new sapling and respects your protection plugins. Each group gets its own daily limits and cooldown.
 
-### ⚡ Lightweight & Easy to Configure
+## Ways to start chopping
 
-- Minimal performance impact
-- Simple setup, and user-friendly configuration
+The server sets a default in `activation.mode`, and every player can pick their own with `/atc settings activation <mode>`.
 
-### 🔁 Auto Replanting
+| Mode | How a player uses it |
+|---|---|
+| `command` (default) | Turn it on or off with `/atc` |
+| `sneak` | Hold sneak while breaking the log |
+| `command-and-sneak` | `/atc` must be on and the player holds sneak |
+| `hotkey` | Sneak and press the swap-hand key, normally <kbd>Shift</kbd> + <kbd>F</kbd>, to toggle |
+| `disabled` | No new chops |
 
-- Automatically replant saplings after chopping
-- Optionally require players to have saplings
+Before it chops something that may not be a tree, such as a log without leaves nearby or a wooden building, AutoTreeChop asks the player to confirm with `/atc confirm`.
 
-### 🧑‍🤝‍🧑 Player Control & Limits
+## Limits and options
 
-- Daily limits for usage and chopped blocks
-- Optional Minecraft mined-block statistics for chopped logs (disabled by default)
-- Configurable cooldowns
-- Custom permission groups with priorities, daily limits and cooldowns
+| Group | Uses per day | Blocks per day | Cooldown |
+|---|---|---|---|
+| `default` | 50 | 500 | 5 seconds |
+| `vip` | No limit | No limit | 2 seconds |
 
-### 🛡️ Full Protection Plugin Support
+These are the values in the default config. You can add your own groups, assign them with `autotreechop.group.<name>` and give them a priority.
 
-- Compatible with Residence, WorldGuard, Lands, GriefPrevention, BlockLocker and LockettePro
-- Supports **CoreProtect** for logging actions
+- Leaf clearing, with a smart, a radius and an aggressive mode
+- Replanting, optionally only when the player has a sapling
+- SQLite by default, MySQL for bigger setups
+- Chopped logs in Minecraft's mined-block statistics, off by default
+- Messages in the language of the player
 
-### 🗄️ MySQL & SQLite Support
+> [!TIP]
+> For a small private server, set `lite-mode.enabled` to `true`. Players then need no permission setup, and there are no limits, cooldowns or protection checks.
 
-- Scale with MySQL or keep it simple with SQLite (default)
+## Supported plugins
 
----
+| Kind | Plugins |
+|---|---|
+| Protection | WorldGuard, Residence, Lands, GriefPrevention, BlockLocker, LockettePro |
+| Logging and drops | CoreProtect, Drop2Inventory and others that listen to block breaks |
+| Text | PlaceholderAPI |
 
-## Translations
-
-Automatically switches to the player's locale if enabled.
-
-<a href="https://translate.codeberg.org/engage/autotreechop/">
-  <img src="https://translate.codeberg.org/widget/autotreechop/autotreechop/multi-auto.svg" alt="Translation Status">
-</a>
-
----
-
-## Supported Plugins
->
-> Since we call the block break event directly by default, plugins such as CoreProtect and Drop2Inventory should be supported without modification.
-
-- WorldGuard
-- Residence
-- Lands
-- GriefPrevention
-- BlockLocker
-- LockettePro
-- PlaceholderAPI
-
----
+AutoTreeChop calls the block break event for every log by default, so most plugins that react to broken blocks work without changes.
 
 ## Commands
 
-| Command | Description |
-|--------|-------------|
+| Command | What it does |
+|---|---|
 | `/atc` | Toggle AutoTreeChop |
 | `/atc confirm` | Confirm a pending chop after a safety warning |
-| `/atc usage` | Show daily usage |
-| `/atc settings [setting] [value]` | View or change personal settings |
-| `/atc settings reset` | Restore all server defaults |
-| `/atc settings player <player> [setting] [value]` | View or change an online player's settings (admin) |
-| `/atc settings player <player> reset` | Restore an online player's server defaults (admin) |
-| `/atc reload` | Reload plugin config |
-| `/atc toggle <player>` | Toggle for another player |
-| `/atc enable <player/@a/@r/@p>` | Enable for other players |
-| `/atc disable <player/@a/@r/@p>` | Disable for other players |
+| `/atc usage` | Show your daily usage |
+| `/atc settings [setting] [value]` | View or change your personal settings |
+| `/atc settings reset` | Go back to the server defaults |
 | `/atc about` | Plugin info |
 
----
+| Admin command | What it does |
+|---|---|
+| `/atc settings player <player> [setting] [value]` | View or change the settings of an online player |
+| `/atc settings player <player> reset` | Reset the settings of an online player |
+| `/atc toggle <player>` | Toggle it for another player |
+| `/atc enable <player/@a/@r/@p>` | Turn it on for others |
+| `/atc disable <player/@a/@r/@p>` | Turn it off for others |
+| `/atc reload` | Reload the config |
 
-Personal settings: `activation` accepts `default`, `disabled`, `command`, `sneak`,
-`command-and-sneak`, or `hotkey`; `sneak-messages`, `leaves`, and `replant` accept
-`default`, `on`, or `off`. For example: `/atc settings activation hotkey`.
-`default` follows server changes. Personal settings persist across logins; server-wide
-disabling and feature permissions still apply.
+Personal settings are `activation` (the modes above or `default`) and `sneak-messages`, `leaves` and `replant` (`default`, `on` or `off`). `default` follows the server when it changes. They are kept across logins, but anything the server turns off or a missing permission still applies.
 
 ## Permissions
 
-> Outside Lite mode, a permission manager such as [LuckPerms](https://luckperms.net/download) can manage these permissions.
+| Permission | What it allows | Default |
+|---|---|---|
+| `autotreechop.use` | `/atc`, `/atc confirm` and `/atc usage` | Everyone |
+| `autotreechop.settings` | Personal settings, also needs `autotreechop.use` | Everyone |
+| `autotreechop.replant` | Replanting | Everyone |
+| `autotreechop.leaves` | Leaf clearing | Everyone |
+| `autotreechop.settings.other` | Settings of other online players | OP |
+| `autotreechop.other` | Toggle it for others | OP |
+| `autotreechop.reload` | Reload the config | OP |
+| `autotreechop.updatechecker` | Update notifications | OP |
+| `autotreechop.group.<name>` | Puts a player in a group | Must be granted |
+| `autotreechop.vip` | Old VIP permission, deprecated, use a group instead | OP |
 
-| Permission | Description | Default |
-|------------|-------------|-------------|
-| `autotreechop.use` | Use `/atc`, `/atc confirm`, and `/atc usage` commands | Everyone |
-| `autotreechop.settings` | Manage personal settings (also requires `autotreechop.use`) | Everyone |
-| `autotreechop.settings.other` | View or change another online player's settings | OP |
-| `autotreechop.group.<name>` | Apply a configured group | Explicit grant |
-| `autotreechop.vip` | Legacy VIP fallback (deprecated) | OP |
-| `autotreechop.other` | Toggle others' ATC status | OP |
-| `autotreechop.reload` | Reload config file | OP |
-| `autotreechop.updatechecker` | Receive update notifications | OP |
-| `autotreechop.replant` | Enable auto replanting | Everyone |
-| `autotreechop.leaves` | Enable leaves removal | Everyone |
-
----
+Outside lite mode you can manage them with a permission plugin such as [LuckPerms](https://luckperms.net/download).
 
 ## Placeholders
 
-> Requires [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)
+These need [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/).
 
-| Placeholder | Output |
-|------------|--------|
-| `%autotreechop_status%` | Whether ATC is enabled |
-| `%autotreechop_daily_uses%` | Times used today |
-| `%autotreechop_daily_blocks_broken%` | Tree blocks chopped today |
-
----
+| Placeholder | Shows |
+|---|---|
+| `%autotreechop_status%` | Whether it is on for the player |
+| `%autotreechop_daily_uses%` | Uses today |
+| `%autotreechop_daily_blocks_broken%` | Logs chopped today |
 
 ## Developer API
 
-Integrate through Bukkit ServicesManager to read player state, effective group limits/cooldown, and change the ATC preference.
-See the [API guide](https://github.com/milkteamc/AutoTreeChop/blob/master/docs/API.md) for dependency setup, lifecycle and threading rules,
-explicit operation results, and a compiled example plugin.
+Through the Bukkit ServicesManager you can read a player's state, limits and cooldown and change their preference. The [API guide](docs/API.md) covers the dependency, lifecycle and threading rules, the results of each operation and a compiled example plugin.
 
----
+## Translations
 
-## Support & Contribute
+AutoTreeChop is translated on [Codeberg Translate](https://translate.codeberg.org/projects/autotreechop/autotreechop), new languages are welcome there.
 
-- Need help? Join our [Matrix](https://matrix.to/#/#maoyue-dev:matrix.org)
-- Found a bug? Open an issue on [GitHub](https://github.com/milkteamc/AutoTreeChop/issues)
-- Want to help translate? Get started [on this page](https://translate.codeberg.org/projects/autotreechop/autotreechop)
-- Love the plugin? Give it a ⭐️ on [GitHub](https://github.com/milkteamc/AutoTreeChop)
+<a href="https://translate.codeberg.org/engage/autotreechop/">
+  <img src="https://translate.codeberg.org/widget/autotreechop/autotreechop/multi-auto.svg" alt="Translation status">
+</a>
 
----
+## Support
+
+Ask in the [Matrix chat](https://matrix.to/#/#maoyue-dev:matrix.org) or open an [issue](https://github.com/milkteamc/AutoTreeChop/issues) for bugs. If you like the plugin, give it a ⭐ on GitHub.
 
 ## bStats
 
-This plugin uses [bStats](https://bstats.org) to collect anonymous usage statistics (such as plugin version, server software, and player count).  
-These statistics help us improve the plugin.  
-If you prefer not to participate, you can disable it anytime in:
-`/plugins/bStats/config.yml`
+[![AutoTreeChop on bStats](https://bstats.org/signatures/bukkit/AutoTreeChop.svg)](https://bstats.org/plugin/bukkit/AutoTreeChop/20053)
 
-[![bstats](https://bstats.org/signatures/bukkit/AutoTreeChop.svg)](https://bstats.org/plugin/bukkit/AutoTreeChop/20053)
-
----
+The plugin sends anonymous statistics such as its version, the server software and the player count to [bStats](https://bstats.org). They help us improve it. You can turn this off in `plugins/bStats/config.yml`.
 
 ## License
 
-```txt
-    Copyright (C) 2026 MilkTeaMC and contributors
+Copyright (C) 2026 MilkTeaMC and contributors
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-```
+AutoTreeChop is free software under the GNU General Public License, version 3 or any later version. It comes without any warranty, see [LICENSE](LICENSE) for the details.
