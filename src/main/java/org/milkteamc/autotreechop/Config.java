@@ -122,6 +122,7 @@ public class Config {
         String residenceFlag = config.getString("integrations.residence.flag");
         String griefPreventionFlag = config.getString("integrations.grief-prevention.flag");
         boolean useClientLocale = config.getBoolean("messages.use-player-locale");
+        boolean updateChecks = config.getBoolean("messages.update-checks");
 
         boolean useMysql = config.getBoolean("storage.use-mysql");
         String hostname = config.getString("storage.mysql.hostname");
@@ -245,7 +246,8 @@ public class Config {
                 limitUsage,
                 GroupPolicies.from(config),
                 ActivationMode.parse(config.getString("activation.mode")),
-                config.getBoolean("lite-mode.enabled"));
+                config.getBoolean("lite-mode.enabled"),
+                updateChecks);
     }
 
     private Set<Material> loadMaterialSet(YamlDocument config, String path) {
@@ -351,6 +353,10 @@ public class Config {
 
     public boolean isUseClientLocale() {
         return state.useClientLocale;
+    }
+
+    public boolean isUpdateChecksEnabled() {
+        return state.updateChecks;
     }
 
     public boolean isUseMysql() {
@@ -616,5 +622,6 @@ public class Config {
             boolean limitUsage,
             GroupPolicies groupPolicies,
             ActivationMode activationMode,
-            boolean liteMode) {}
+            boolean liteMode,
+            boolean updateChecks) {}
 }

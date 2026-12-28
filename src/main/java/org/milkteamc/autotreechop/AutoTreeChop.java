@@ -237,7 +237,7 @@ public class AutoTreeChop extends JavaPlugin {
                 .setDownloadLink("https://modrinth.com/plugin/autotreechop/versions")
                 .setNotifyOpsOnJoin(true)
                 .setNotifyByPermissionOnJoin("autotreechop.updatechecker")
-                .startPeriodicCheck();
+                .setEnabled(config.isUpdateChecksEnabled());
     }
 
     public static AutoTreeChop getInstance() {

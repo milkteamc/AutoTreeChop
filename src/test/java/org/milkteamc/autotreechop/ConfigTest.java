@@ -138,6 +138,22 @@ class ConfigTest {
     }
 
     @Test
+    void updateChecksDefaultOnAndCanBeSafelyReloaded() throws Exception {
+        Files.writeString(file(), "config-version: 4\nmessages:\n  locale: en\n");
+        Config config = new Config(plugin);
+        assertTrue(config.isUpdateChecksEnabled());
+        assertTrue(Files.readString(file()).contains("update-checks: true"));
+
+        Files.writeString(file(), "config-version: 4\nmessages:\n  update-checks: false\n");
+        config.load();
+        assertFalse(config.isUpdateChecksEnabled());
+
+        Files.writeString(file(), "config-version: 4\nmessages:\n  update-checks: maybe\n");
+        assertThrows(ConfigLoadException.class, config::load);
+        assertFalse(config.isUpdateChecksEnabled());
+    }
+
+    @Test
     void structureConfirmationDefaultsOnAndCanBeSafelyReloaded() throws Exception {
         Files.writeString(file(), "config-version: 4\nsafety:\n  no-leaves-confirmation: false\n");
         Config config = new Config(plugin);

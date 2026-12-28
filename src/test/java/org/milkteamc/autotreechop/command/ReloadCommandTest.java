@@ -32,6 +32,7 @@ import org.milkteamc.autotreechop.Config;
 import org.milkteamc.autotreechop.MessageKeys;
 import org.milkteamc.autotreechop.configuration.ConfigLoadException;
 import org.milkteamc.autotreechop.translation.TranslationManager;
+import org.milkteamc.autotreechop.updater.ModrinthUpdateChecker;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
 class ReloadCommandTest {
@@ -84,6 +85,21 @@ class ReloadCommandTest {
             messages.verify(() -> AutoTreeChop.sendMessage(sender, MessageKeys.CONFIG_RELOADED));
             messages.verifyNoMoreInteractions();
         }
+        verify(translations).reload(Locale.ENGLISH, false);
+    }
+
+    @Test
+    void appliesUpdateCheckSettingAfterSuccessfulReload() {
+        ModrinthUpdateChecker updateChecker = mock(ModrinthUpdateChecker.class);
+        when(plugin.getUpdateChecker()).thenReturn(updateChecker);
+        when(config.getRestartRequiredSettings()).thenReturn(List.of());
+        when(config.isUpdateChecksEnabled()).thenReturn(false);
+        try (var messages = mockStatic(AutoTreeChop.class)) {
+            new ReloadCommand(plugin, config).reload(actor);
+            messages.verify(() -> AutoTreeChop.sendMessage(sender, MessageKeys.CONFIG_RELOADED));
+            messages.verifyNoMoreInteractions();
+        }
+        verify(updateChecker).setEnabled(false);
         verify(translations).reload(Locale.ENGLISH, false);
     }
 }

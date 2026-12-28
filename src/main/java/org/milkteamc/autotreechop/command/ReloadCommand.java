@@ -55,6 +55,9 @@ public class ReloadCommand {
                 .reload(
                         config.getLocale() == null ? java.util.Locale.getDefault() : config.getLocale(),
                         config.isUseClientLocale());
+        if (plugin.getUpdateChecker() != null) {
+            plugin.getUpdateChecker().setEnabled(config.isUpdateChecksEnabled());
+        }
 
         AutoTreeChop.sendMessage(actor.sender(), MessageKeys.CONFIG_RELOADED);
         if (!config.getRestartRequiredSettings().isEmpty()) {
