@@ -93,13 +93,12 @@ class ActivationTest {
             data.setAutoTreeChopEnabled(enabled);
             for (boolean sneaking : new boolean[] {false, true}) {
                 when(player.isSneaking()).thenReturn(sneaking);
-                boolean expected =
-                        switch (mode) {
-                            case DISABLED -> false;
-                            case SNEAK -> sneaking;
-                            case COMMAND_AND_SNEAK -> enabled && sneaking;
-                            default -> enabled;
-                        };
+                boolean expected = switch (mode) {
+                    case DISABLED -> false;
+                    case SNEAK -> sneaking;
+                    case COMMAND_AND_SNEAK -> enabled && sneaking;
+                    default -> enabled;
+                };
                 assertEquals(expected, ActivationUtils.isActive(player, data, config));
                 assertEquals(enabled, data.isAutoTreeChopEnabled());
             }

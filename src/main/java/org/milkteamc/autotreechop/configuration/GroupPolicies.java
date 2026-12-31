@@ -47,8 +47,9 @@ public final class GroupPolicies {
             Section section = document.getSection("groups." + name);
             groups.add(new Group(section.getInt("priority", 0), read(name, section, defaults, globalLimit)));
         }
-        groups.sort(Comparator.comparingInt(Group::priority).reversed().thenComparing(group -> group.policy()
-                .group()));
+        groups.sort(Comparator.comparingInt(Group::priority)
+                .reversed()
+                .thenComparing(group -> group.policy().group()));
         return new GroupPolicies(
                 defaultPolicy, read("vip", document.getSection("groups.vip"), defaults, globalLimit), groups);
     }

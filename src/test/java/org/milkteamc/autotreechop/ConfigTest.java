@@ -247,8 +247,9 @@ class ConfigTest {
                 UnsupportedOperationException.class, () -> config.getLogTypes().add(Material.OAK_LOG));
         assertThrows(
                 UnsupportedOperationException.class, () -> config.getLeafTypes().clear());
-        assertThrows(UnsupportedOperationException.class, () -> config.getLogSaplingMapping()
-                .put(Material.OAK_LOG, Material.OAK_SAPLING));
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> config.getLogSaplingMapping().put(Material.OAK_LOG, Material.OAK_SAPLING));
     }
 
     @Test
