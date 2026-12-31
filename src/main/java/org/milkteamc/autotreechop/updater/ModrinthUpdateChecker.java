@@ -53,35 +53,27 @@ public class ModrinthUpdateChecker {
     private final String currentVersion;
     private final String loader;
 
-    @Nullable
-    private String minecraftVersion;
+    @Nullable private String minecraftVersion;
 
-    @Nullable
-    private String latestVersion;
+    @Nullable private String latestVersion;
 
-    @Nullable
-    private String downloadLink;
+    @Nullable private String downloadLink;
 
-    @Nullable
-    private String changelogLink;
+    @Nullable private String changelogLink;
 
-    @Nullable
-    private String donationLink;
+    @Nullable private String donationLink;
 
-    @Nullable
-    private String supportLink;
+    @Nullable private String supportLink;
 
     private boolean notifyOps = false;
 
-    @Nullable
-    private String notifyPermission = null;
+    @Nullable private String notifyPermission = null;
 
     private int checkIntervalHours = 24;
     private boolean suppressUpToDateMessage = true;
     private volatile boolean enabled = true;
 
-    @Nullable
-    private MyScheduledTask periodicTask;
+    @Nullable private MyScheduledTask periodicTask;
 
     private final AtomicLong checkGeneration = new AtomicLong();
 
@@ -297,8 +289,7 @@ public class ModrinthUpdateChecker {
         return true;
     }
 
-    @Nullable
-    private String getLatestVersion(JsonArray versions) {
+    @Nullable private String getLatestVersion(JsonArray versions) {
         return versions.asList().stream()
                 .map(JsonElement::getAsJsonObject)
                 .filter(v -> "release".equalsIgnoreCase(v.get("version_type").getAsString()))
@@ -436,8 +427,7 @@ public class ModrinthUpdateChecker {
         return lastResult;
     }
 
-    @Nullable
-    public String getLatestVersion() {
+    @Nullable public String getLatestVersion() {
         return latestVersion;
     }
 
