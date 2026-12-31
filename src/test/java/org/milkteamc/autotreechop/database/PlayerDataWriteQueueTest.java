@@ -48,8 +48,9 @@ class PlayerDataWriteQueueTest {
             if (failing.get()) throw new IllegalStateException("database unavailable");
             stored.set(batch.iterator().next().getDailyUses());
         })) {
-            assertThrows(CompletionException.class, () -> queue.save(List.of(data(3)))
-                    .join());
+            assertThrows(
+                    CompletionException.class,
+                    () -> queue.save(List.of(data(3))).join());
             assertEquals(3, queue.read(() -> queue.getPending(uuid)).join().getDailyUses());
             failing.set(false);
             queue.save(List.of()).join();

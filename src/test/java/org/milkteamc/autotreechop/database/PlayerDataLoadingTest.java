@@ -85,8 +85,9 @@ class PlayerDataLoadingTest {
         when(database.loadPlayerDataAsync(uuid, true))
                 .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("Database offline")));
         when(database.savePlayerDataBatchAsync(anyMap())).thenReturn(CompletableFuture.completedFuture(null));
-        assertThrows(CompletionException.class, () -> manager.loadPlayerConfig(uuid, true)
-                .join());
+        assertThrows(
+                CompletionException.class,
+                () -> manager.loadPlayerConfig(uuid, true).join());
         assertNull(manager.getPlayerConfig(uuid));
         manager.saveDirtyPlayerData().join();
         verify(database).savePlayerDataBatchAsync(argThat(java.util.Map::isEmpty));
@@ -124,8 +125,9 @@ class PlayerDataLoadingTest {
         when(database.loadPlayerDataAsync(uuid, false))
                 .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("offline")))
                 .thenReturn(CompletableFuture.completedFuture(data(7)));
-        assertThrows(CompletionException.class, () -> manager.loadPlayerConfig(uuid, false)
-                .join());
+        assertThrows(
+                CompletionException.class,
+                () -> manager.loadPlayerConfig(uuid, false).join());
         manager.removePlayerConfig(uuid);
         manager.loadPlayerConfig(uuid, false).join();
         assertEquals(7, manager.getPlayerConfig(uuid).getDailyUses());

@@ -142,8 +142,10 @@ public class TreeChopUtils {
     }
 
     public static boolean isTool(Player player) {
-        ItemStack item = player.getInventory().getItemInMainHand();
+        return isTool(player.getInventory().getItemInMainHand());
+    }
 
+    public static boolean isTool(ItemStack item) {
         if (item == null) {
             return false;
         }
@@ -389,15 +391,14 @@ public class TreeChopUtils {
                     originalBlock.getLocation().clone(),
                     tool == null ? null : tool.clone(),
                     hasLeaves);
-            String messageKey =
-                    switch (reason) {
-                        case FLOATING -> MessageKeys.CONFIRMATION_REQUIRED_FLOATING;
-                        case PLAYER_STRUCTURE -> MessageKeys.CONFIRMATION_REQUIRED_STRUCTURE;
-                        case FLOATING_STRUCTURE -> MessageKeys.CONFIRMATION_REQUIRED_FLOATING_STRUCTURE;
-                        case IDLE_OR_REJOIN -> MessageKeys.CONFIRMATION_REQUIRED_IDLE;
-                        case NO_LEAVES -> MessageKeys.CONFIRMATION_REQUIRED_NO_LEAVES;
-                        case BOTH -> MessageKeys.CONFIRMATION_REQUIRED_BOTH;
-                    };
+            String messageKey = switch (reason) {
+                case FLOATING -> MessageKeys.CONFIRMATION_REQUIRED_FLOATING;
+                case PLAYER_STRUCTURE -> MessageKeys.CONFIRMATION_REQUIRED_STRUCTURE;
+                case FLOATING_STRUCTURE -> MessageKeys.CONFIRMATION_REQUIRED_FLOATING_STRUCTURE;
+                case IDLE_OR_REJOIN -> MessageKeys.CONFIRMATION_REQUIRED_IDLE;
+                case NO_LEAVES -> MessageKeys.CONFIRMATION_REQUIRED_NO_LEAVES;
+                case BOTH -> MessageKeys.CONFIRMATION_REQUIRED_BOTH;
+            };
             AutoTreeChop.sendMessage(
                     player,
                     messageKey,

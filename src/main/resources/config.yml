@@ -19,6 +19,8 @@ messages:
   # If set to true, the plugin will automatically translate to the locale of the player
   # (if there are translations present)
   use-player-locale: true
+  # Check Modrinth for new versions and notify the console and authorized players on join.
+  update-checks: true
 
 chopping:
   # Tree Chopping setting

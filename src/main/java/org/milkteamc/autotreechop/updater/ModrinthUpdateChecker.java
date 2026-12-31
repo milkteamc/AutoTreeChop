@@ -18,6 +18,7 @@
 package org.milkteamc.autotreechop.updater;
 
 import com.github.Anon8281.universalScheduler.UniversalScheduler;
+import com.github.Anon8281.universalScheduler.scheduling.tasks.MyScheduledTask;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -31,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -76,6 +78,13 @@ public class ModrinthUpdateChecker {
 
     private int checkIntervalHours = 24;
     private boolean suppressUpToDateMessage = true;
+    private volatile boolean enabled = true;
+
+    @Nullable
+    private MyScheduledTask periodicTask;
+
+    private final AtomicLong checkGeneration = new AtomicLong();
+
     private volatile UpdateCheckResult lastResult = UpdateCheckResult.UNKNOWN;
 
     public enum UpdateCheckResult {
@@ -142,6 +151,22 @@ public class ModrinthUpdateChecker {
         return this;
     }
 
+    /** Enable or disable update checks and notifications, applying the change immediately. */
+    public synchronized ModrinthUpdateChecker setEnabled(boolean enabled) {
+        this.enabled = enabled;
+        if (enabled) {
+            startPeriodicCheck();
+        } else {
+            checkGeneration.incrementAndGet();
+            if (periodicTask != null) {
+                periodicTask.cancel();
+                periodicTask = null;
+            }
+            lastResult = UpdateCheckResult.UNKNOWN;
+        }
+        return this;
+    }
+
     // -------------------------------------------------------------------------
     // Lifecycle
     // -------------------------------------------------------------------------
@@ -153,10 +178,12 @@ public class ModrinthUpdateChecker {
     }
 
     /** Run an immediate check and schedule recurring checks at the configured interval. */
-    public ModrinthUpdateChecker startPeriodicCheck() {
+    public synchronized ModrinthUpdateChecker startPeriodicCheck() {
+        if (!enabled) return this;
+        if (periodicTask != null && !periodicTask.isCancelled()) return this;
         checkNow();
         long intervalTicks = checkIntervalHours * 60 * 60 * 20L;
-        UniversalScheduler.getScheduler(plugin)
+        periodicTask = UniversalScheduler.getScheduler(plugin)
                 .runTaskTimerAsynchronously(this::performCheck, intervalTicks, intervalTicks);
         return this;
     }
@@ -170,6 +197,7 @@ public class ModrinthUpdateChecker {
      * Called by {@link org.milkteamc.autotreechop.events.PlayerJoinListener}.
      */
     public boolean shouldNotifyPlayer(@NotNull Player player) {
+        if (!enabled) return false;
         if (lastResult != UpdateCheckResult.NEW_VERSION_AVAILABLE) return false;
         return (notifyOps && player.isOp()) || (notifyPermission != null && player.hasPermission(notifyPermission));
     }
@@ -180,6 +208,7 @@ public class ModrinthUpdateChecker {
      * Called by {@link org.milkteamc.autotreechop.events.PlayerJoinListener}.
      */
     public void notifyPlayer(@NotNull Player player) {
+        if (!enabled) return;
         if (lastResult != UpdateCheckResult.NEW_VERSION_AVAILABLE) return;
 
         player.sendMessage(Component.text("There is a new version of ")
@@ -201,6 +230,9 @@ public class ModrinthUpdateChecker {
     // -------------------------------------------------------------------------
 
     private void performCheck() {
+        if (!enabled) return;
+        long generation = checkGeneration.incrementAndGet();
+        if (!isCurrentCheck(generation)) return;
         try {
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
@@ -211,8 +243,9 @@ public class ModrinthUpdateChecker {
 
             client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
                     .thenAcceptAsync(response -> {
+                        if (!isCurrentCheck(generation)) return;
                         if (response.statusCode() != 200) {
-                            lastResult = UpdateCheckResult.UNKNOWN;
+                            if (!publishUnknown(generation)) return;
                             plugin.getLogger()
                                     .warning("Failed to check for updates (HTTP " + response.statusCode() + ")");
                             return;
@@ -223,29 +256,45 @@ public class ModrinthUpdateChecker {
                             String latest = getLatestVersion(versions);
 
                             if (latest == null) {
-                                lastResult = UpdateCheckResult.UNKNOWN;
+                                publishUnknown(generation);
                                 return;
                             }
 
-                            latestVersion = latest;
-                            lastResult = compareVersions(getRawVersion(latest), getRawVersion(currentVersion)) > 0
-                                    ? UpdateCheckResult.NEW_VERSION_AVAILABLE
-                                    : UpdateCheckResult.RUNNING_LATEST_VERSION;
+                            if (!publishResult(generation, latest)) return;
 
-                            UniversalScheduler.getScheduler(plugin).runTask(this::printResultToConsole);
+                            UniversalScheduler.getScheduler(plugin).runTask(() -> printResultToConsole(generation));
 
                         } catch (Exception e) {
-                            lastResult = UpdateCheckResult.UNKNOWN;
+                            if (!publishUnknown(generation)) return;
                             plugin.getLogger().log(Level.WARNING, "Error parsing update check response", e);
                         }
                     })
                     .exceptionally(t -> {
-                        lastResult = UpdateCheckResult.UNKNOWN;
+                        publishUnknown(generation);
                         return null;
                     });
         } catch (Exception e) {
-            lastResult = UpdateCheckResult.UNKNOWN;
+            publishUnknown(generation);
         }
+    }
+
+    private boolean isCurrentCheck(long generation) {
+        return enabled && generation == checkGeneration.get();
+    }
+
+    private synchronized boolean publishUnknown(long generation) {
+        if (!isCurrentCheck(generation)) return false;
+        lastResult = UpdateCheckResult.UNKNOWN;
+        return true;
+    }
+
+    private synchronized boolean publishResult(long generation, String latest) {
+        if (!isCurrentCheck(generation)) return false;
+        latestVersion = latest;
+        lastResult = compareVersions(getRawVersion(latest), getRawVersion(currentVersion)) > 0
+                ? UpdateCheckResult.NEW_VERSION_AVAILABLE
+                : UpdateCheckResult.RUNNING_LATEST_VERSION;
+        return true;
     }
 
     @Nullable
@@ -271,7 +320,8 @@ public class ModrinthUpdateChecker {
     // Internal — Console output (plain JUL, avoids shaded Adventure conflict)
     // -------------------------------------------------------------------------
 
-    private void printResultToConsole() {
+    private void printResultToConsole(long generation) {
+        if (!isCurrentCheck(generation)) return;
         switch (lastResult) {
             case UNKNOWN -> plugin.getLogger().warning("Could not check for updates.");
             case RUNNING_LATEST_VERSION -> {

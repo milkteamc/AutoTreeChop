@@ -1,14 +1,13 @@
 plugins {
     id 'java'
-    id 'maven-publish'
     id 'com.gradleup.shadow' version '9.6.1'
-    id 'xyz.jpenilla.run-paper' version '3.1.0'
-    id 'com.modrinth.minotaur' version '2.9.0'
-    id 'com.diffplug.spotless' version '8.10.2'
+    id 'xyz.jpenilla.run-paper' version '3.2.0'
+    id 'com.modrinth.minotaur' version '2.10.0'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 group = 'org.milkteamc'
-version = '1.8.0'
+version = '1.8.1'
 
 // Java Configuration
 java {
@@ -36,13 +35,7 @@ spotless {
 }
 
 repositories {
-    mavenLocal()
     mavenCentral()
-
-    maven {
-        name = 'sonatype'
-        url = 'https://oss.sonatype.org/content/groups/public/'
-    }
 
     maven {
         name = 'placeholderapi'
@@ -52,11 +45,6 @@ repositories {
     maven {
         name = 'jitpack'
         url = 'https://jitpack.io'
-    }
-
-    maven {
-        name = 'xenondevs'
-        url = 'https://repo.xenondevs.xyz/releases'
     }
 
     maven {
@@ -71,26 +59,29 @@ repositories {
 }
 
 dependencies {
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-    testImplementation 'org.mockito:mockito-core:5.23.0'
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
     testImplementation 'io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
-    testRuntimeOnly 'org.xerial:sqlite-jdbc:3.49.1.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.xerial:sqlite-jdbc:3.55.0.0'
 
     compileOnly 'io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT'
 
-    implementation 'io.github.revxrsal:lamp.common:4.0.0-rc.18'
-    implementation 'io.github.revxrsal:lamp.bukkit:4.0.0-rc.18'
+    implementation 'io.github.revxrsal:lamp.common:4.0.2'
+    implementation 'io.github.revxrsal:lamp.bukkit:4.0.2'
 
     implementation 'com.github.Anon8281:UniversalScheduler:0.1.7'
     implementation 'com.zaxxer:HikariCP:7.1.0'
     implementation 'org.bstats:bstats-bukkit:3.2.1'
-    implementation 'io.github.almighty-satan:XSeries:13.6.0+26.1'
-    implementation 'dev.dejvokep:boosted-yaml:1.3.7'
+    implementation 'com.github.cryptomorin:XSeries:14.1.0'
+    implementation 'dev.dejvokep:boosted-yaml:1.3.8'
 
-    compileOnly 'me.clip:placeholderapi:2.12.2'
-    compileOnly files('./libs/Residence5.1.4.3.jar')
-    compileOnly 'com.github.angeschossen:LandsAPI:7.17.2'
+    compileOnly 'me.clip:placeholderapi:2.12.3'
+    compileOnly('com.github.Zrips:Residence:6.0.2.3') {
+        transitive = false
+    }
+    compileOnly 'com.github.angeschossen:LandsAPI:7.25.4'
     compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.9'
     compileOnly 'com.github.GriefPrevention:GriefPrevention:16.18.4'
 }
@@ -190,7 +181,6 @@ tasks.shadowJar {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
 
-    relocate 'com.jeff_media.updatechecker', 'org.milkteamc.autotreechop.libs.updatechecker'
     relocate 'com.zaxxer.hikari', 'org.milkteamc.autotreechop.libs.hikari'
     relocate 'org.bstats', 'org.milkteamc.autotreechop.libs.bstats'
     relocate 'com.github.Anon8281.universalScheduler', 'org.milkteamc.autotreechop.libs.universalScheduler'
@@ -213,9 +203,8 @@ tasks.shadowJar {
 
 tasks.runServer {
     minecraftVersion('26.3')
-    def javaVersion = Math.max(25, JavaVersion.current().majorVersion.toInteger())
     javaLauncher = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(javaVersion)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 

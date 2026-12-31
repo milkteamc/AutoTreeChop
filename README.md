@@ -60,7 +60,7 @@ Automatically switches to the player's locale if enabled.
 
 ## Supported Plugins
 >
-> Since we call the block break event directly by default, plugins such as CoreProtect and Drop2Inventory should be supported without modification.
+> Since AutoTreeChop call the block break event directly by default, plugins such as CoreProtect and Drop2Inventory should be supported without modification.
 
 - WorldGuard
 - Residence
